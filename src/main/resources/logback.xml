@@ -1,0 +1,96 @@
+<configuration scan="true">
+
+    <!-- ===================================================== -->
+    <!-- TIMESTAMP STRUCTURE                                  -->
+    <!-- ===================================================== -->
+
+    <timestamp key="YEAR" datePattern="yyyy"/>
+    <timestamp key="MONTH" datePattern="MM"/>
+    <timestamp key="DAY" datePattern="dd"/>
+    <timestamp key="RUN_TIME" datePattern="HH_mm_ss"/>
+
+    <!-- Environment -->
+    <property name="ENV" value="${ENV:-qa}"/>
+
+    <!-- Base Log Directory -->
+    <property name="BASE_LOG_DIR"
+              value="Reports/Logs/${ENV}/${YEAR}/${MONTH}/${DAY}/${RUN_TIME}"/>
+
+    <!-- Log Level -->
+    <property name="LOG_LEVEL" value="${log.level:-INFO}"/>
+
+
+    <!-- ===================================================== -->
+    <!-- CONSOLE APPENDER                                     -->
+    <!-- ===================================================== -->
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>
+                %d{HH:mm:ss.SSS} | %-5level | %logger{30} | %msg%n
+            </pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- ===================================================== -->
+    <!-- FILE APPENDER (SIZE BASED ROLLING)                   -->
+    <!-- ===================================================== -->
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <!-- Active file -->
+        <file>${BASE_LOG_DIR}/log_1.log</file>
+
+        <!-- Rolling Policy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${BASE_LOG_DIR}/log_%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>20</maxIndex>
+        </rollingPolicy>
+
+        <!-- Size Trigger -->
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>10MB</maxFileSize>
+        </triggeringPolicy>
+
+        <encoder>
+            <pattern>
+                %d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | [%thread] | %logger{40} | %msg%n%ex{5}
+            </pattern>
+        </encoder>
+
+    </appender>
+
+
+    <!-- ===================================================== -->
+    <!-- ASYNC WRAPPER                                        -->
+    <!-- ===================================================== -->
+
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>10000</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <appender-ref ref="FILE"/>
+    </appender>
+
+
+    <!-- ===================================================== -->
+    <!-- NOISE REDUCTION                                      -->
+    <!-- ===================================================== -->
+
+    <logger name="org.openqa.selenium" level="WARN"/>
+    <logger name="org.testng" level="WARN"/>
+    <logger name="org.apache.http" level="WARN"/>
+    <logger name="io.netty" level="WARN"/>
+
+
+    <!-- ===================================================== -->
+    <!-- ROOT LOGGER                                          -->
+    <!-- ===================================================== -->
+
+    <root level="${LOG_LEVEL}">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_FILE"/>
+    </root>
+
+</configuration>
